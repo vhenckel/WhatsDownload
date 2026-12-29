@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhatsDownload</title>
+  <title data-i18n-title="appName">WADownload</title>
   <link rel="stylesheet" href="./style.css" />
   <link rel="preconnect" href="https://fonts.gstatic.com" />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
@@ -13,10 +13,10 @@
 <body>
   <div class="app-shell">
     <header class="hero">
-      <img src="./icon128.png" width="64" alt="WhatsDownload icon" />
+      <img src="./icon128.png" width="64" alt="WADownload" data-i18n-alt="iconAlt" />
       <div class="hero-copy">
-        <h1>WhatsDownload</h1>
-        <p>Export contacts from your WhatsApp groups</p>
+        <h1 data-i18n="headerTitle">WADownload</h1>
+        <p data-i18n="headerSubtitle">Export contacts from your WhatsApp groups</p>
       </div>
     </header>
 
@@ -25,40 +25,53 @@
         <div class="clearance-icon" aria-hidden="true">🔥</div>
         <div class="clearance-copy">
           <div class="clearance-title-row">
-            <span class="clearance-title">Queima de estoque</span>
-            <span class="clearance-badge">-50%</span>
+            <span class="clearance-title" data-i18n="clearanceTitle">Clearance sale</span>
+            <span class="clearance-badge" data-i18n="clearanceBadge">-50%</span>
           </div>
-          <p class="clearance-desc">50% de desconto no plano anual. Use o cupom no checkout:</p>
+          <p class="clearance-desc" data-i18n="clearanceDesc">50% off the annual plan. Use this coupon at checkout:</p>
         </div>
       </div>
 
       <button type="button" class="clearance-coupon" id="clearanceCoupon">
-        <span class="clearance-coupon-kicker">Cupom</span>
+        <span class="clearance-coupon-kicker" data-i18n="clearanceCoupon">Coupon</span>
         <span class="clearance-coupon-code">WA_09</span>
-        <span class="clearance-coupon-action" id="clearanceCouponAction">Copiar</span>
+        <span class="clearance-coupon-action" id="clearanceCouponAction" data-i18n="clearanceCopy">Copy</span>
       </button>
-      <p class="clearance-hint" id="clearanceHint">Copie e cole no Stripe, em Adicionar código promocional.</p>
+      <p class="clearance-hint" id="clearanceHint" data-i18n="clearanceHint">Copy it and paste it on Stripe, under Add promotion code.</p>
 
-      <button type="button" class="clearance-subscribe" id="clearanceSubscribe">
-        Assinar agora →
+      <button type="button" class="clearance-subscribe" id="clearanceSubscribe" data-i18n="clearanceSubscribe">
+        Subscribe now →
       </button>
-      <p class="clearance-note">Válido até 01/11/2026</p>
+      <p class="clearance-note" data-i18n="clearanceNote">Valid until Nov 1, 2026</p>
     </section>
 
     <section id="groupNotFound" class="empty-state">
-      <p>Open WhatsApp Web and click a group to load its contacts here.</p>
+      <p data-i18n="groupNotFound">Open WhatsApp Web and click a group to load its contacts here.</p>
+    </section>
+
+    <section id="ctaCard" class="cta-card" hidden>
+      <div id="ctaTitle" class="cta-title"></div>
+      <p id="ctaBody" class="cta-body"></p>
+      <div class="cta-actions">
+        <button type="button" id="ctaTrial" class="btn btn-primary" data-i18n="btnStartTrial">
+          Start 7-day free trial
+        </button>
+        <button type="button" id="ctaSubscribe" class="btn btn-secondary" data-i18n="btnSubscribe">
+          Subscribe
+        </button>
+      </div>
     </section>
 
     <section id="groupFound" class="content-card">
       <div class="summary-stack">
         <div class="summary-item summary-item-group">
-          <span class="summary-label">Group</span>
-          <strong id="groupName">Grupo XYZ</strong>
+          <span class="summary-label" data-i18n="labelGroup">Group</span>
+          <strong id="groupName"></strong>
         </div>
 
         <div class="summary-item summary-item-contacts">
           <div class="summary-inline">
-            <span class="summary-label">Contacts</span>
+            <span class="summary-label" data-i18n="labelContacts">Contacts</span>
             <strong id="numberOfContacts"></strong>
           </div>
         </div>
@@ -70,7 +83,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="formatSelect">Format</label>
+        <label class="field-label" for="formatSelect" data-i18n="labelFormat">Format</label>
         <select id="formatSelect" name="format">
           <option value="csv">CSV</option>
           <option value="txt">TXT</option>
@@ -79,8 +92,8 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="numberFormatSelect">Phone format</label>
-        <select id="numberFormatSelect" name="numberFormat">
+        <label class="field-label" for="numberFormatSelect" data-i18n="labelPhoneFormat">Phone format</label>
+        <select id="numberFormatSelect" name="numberFormat" dir="ltr">
           <option value="format1">+55 51 99999-9999</option>
           <option value="format2">+5551999999999</option>
           <option value="format3">51 99999-9999</option>
@@ -89,7 +102,7 @@
       </div>
 
       <div id="actions" class="actions single-action">
-        <button name="exportFull" id="exportFull" class="btn btn-primary">
+        <button name="exportFull" id="exportFull" class="btn btn-primary" data-i18n="btnExport">
           Export
         </button>
       </div>
@@ -99,6 +112,9 @@
     </section>
   </div>
 
+  <script src="plan-access.js"></script>
+  <script src="i18n.js"></script>
+  <script src="telemetry.js"></script>
   <script src="popup.js"></script>
 </body>
 

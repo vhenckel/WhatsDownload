@@ -99,7 +99,10 @@
 
     return {
       whatsappGroupId: String(payload.whatsappGroupId),
-      groupName: String(payload.groupName).trim() || "Grupo sem nome",
+      groupName:
+        String(payload.groupName).trim() ||
+        (chrome.i18n && chrome.i18n.getMessage("unnamedGroup")) ||
+        "Unnamed group",
       contacts,
     };
   }
