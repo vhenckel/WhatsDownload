@@ -3,19 +3,22 @@
   "manifest_version": 3,
   "name": "WADownload - Groups export",
   "description": "Instantly export contacts from your groups to a file of your choice.",
-  "version": "4.1.0.9",
+  "version": "4.2.0.1",
   "author": "Vitor Henckel",
+  "minimum_chrome_version": "116",
   "action": {
     "default_icon": "icon.png",
-    "default_title": "WADownload - Exporting contacts from your groups!",
-    "default_popup": "popup.html"
+    "default_title": "WADownload - Exporting contacts from your groups!"
+  },
+  "side_panel": {
+    "default_path": "popup.html"
   },
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  "permissions": ["storage", "downloads"],
+  "permissions": ["storage", "downloads", "sidePanel"],
   "host_permissions": [
     "https://extensionpay.com/*",
     "https://web.whatsapp.com/*"

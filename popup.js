@@ -64,7 +64,7 @@ async function setupExtraction() {
     // @ts-ignore
     groupNotFoundElement.style.display = "none";
     // @ts-ignore
-    groupFoundElement.style.display = "block";
+    groupFoundElement.style.display = "flex";
 
     // @ts-ignore
     document.getElementById("groupName").textContent = groupData.groupName;

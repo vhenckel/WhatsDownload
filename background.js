@@ -2,6 +2,17 @@
 
 importScripts("ExtPay.js");
 
+// O clique no ícone abre o side panel (popup.html) em vez do popup.
+// @ts-ignore
+if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+  // @ts-ignore
+  chrome.sidePanel
+    .setPanelBehavior({ openPanelOnActionClick: true })
+    .catch((error) =>
+      console.error("[WhatsDownload] sidePanel.setPanelBehavior:", error)
+    );
+}
+
 const EXTPAY_EXTENSION_ID = "whatsdownload";
 const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
 const TRIAL_CONTACT_LIMIT = 50;
