@@ -1,5 +1,8 @@
-// @ts-ignore
-const TRIAL_CONTACT_LIMIT = 50;
+/* global chrome, WadownloadPlanAccess, WadownloadI18n, WadownloadTelemetry */
+const planAccess = WadownloadPlanAccess;
+const i18n = WadownloadI18n;
+const telemetry = WadownloadTelemetry;
+const FREE_EXPORT_CONTACT_LIMIT = planAccess.FREE_EXPORT_CONTACT_LIMIT;
 // @ts-ignore
 const db = chrome.storage.local;
 const DEFAULT_EXPORT_SETTINGS = {
@@ -8,20 +11,29 @@ const DEFAULT_EXPORT_SETTINGS = {
 };
 const CLEARANCE_COUPON = "WA_09";
 const CLEARANCE_END = new Date(2026, 10, 1, 23, 59, 59, 999);
-
-let currentPlanInfo = {
-  paid: false,
-  registered: false,
-  registrationRequired: true,
-  plan: "unregistered",
-  trialActive: false,
-  trialExportAvailable: false,
-  canExport: false,
-  exportLimit: 0,
-  trialEndsAt: null,
+const PLAN_REFRESH_KEYS = {
+  contacts: true,
+  groupName: true,
+  extpay_user: true,
+  free_export_used: true,
 };
+
+let currentPlanInfo = planAccess.normalizePlanInfo(null, false);
 let currentGroupData = null;
-let hasPromptedTrialRegistration = false;
+let panelOpenedTracked = false;
+let freeLimitTracked = false;
+
+function t(key, substitutions) {
+  return i18n.t(key, substitutions);
+}
+
+function userState() {
+  return currentPlanInfo.plan || "preview";
+}
+
+function track(eventName, params) {
+  telemetry.track(eventName, params || {});
+}
 
 async function setupExtraction() {
   const [groupData, extPayResponse] = await Promise.all([
@@ -34,21 +46,13 @@ async function setupExtraction() {
     getPlanInfo(),
   ]);
 
-  currentPlanInfo = extPayResponse?.user || {
-    paid: false,
-    registered: false,
-    registrationRequired: true,
-    plan: "unregistered",
-    trialActive: false,
-    trialExportAvailable: false,
-    canExport: false,
-    exportLimit: 0,
-    trialEndsAt: null,
-  };
+  currentPlanInfo =
+    extPayResponse?.user || planAccess.normalizePlanInfo(null, false);
   updateClearanceBanner();
 
-  if (currentPlanInfo.registrationRequired) {
-    promptTrialRegistration();
+  if (!panelOpenedTracked) {
+    panelOpenedTracked = true;
+    track("panel_opened", { user_state: userState() });
   }
 
   const groupNotFoundElement = document.getElementById("groupNotFound");
@@ -76,19 +80,28 @@ async function setupExtraction() {
   } else {
     currentGroupData = null;
     // @ts-ignore
-    groupNotFoundElement.textContent = currentPlanInfo.registrationRequired
-      ? "Complete your trial registration, then open WhatsApp Web and click a group."
-      : "Open WhatsApp Web and click a group to load its contacts here.";
+    groupNotFoundElement.querySelector("p").textContent = t("groupNotFound");
     // @ts-ignore
     groupNotFoundElement.style.display = "block";
     // @ts-ignore
     groupFoundElement.style.display = "none";
+    updateCtaCard();
   }
 }
 
+i18n.applyDocumentLocale();
+i18n.applyDomMessages();
 setTimeout(setupExtraction, 1);
 // @ts-ignore
-chrome.storage.onChanged.addListener(setupExtraction);
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local") return;
+  const shouldRefresh = Object.keys(changes || {}).some(
+    (key) => PLAN_REFRESH_KEYS[key]
+  );
+  if (shouldRefresh) {
+    setupExtraction();
+  }
+});
 // @ts-ignore
 document.getElementById("formatSelect").addEventListener("change", saveSelections);
 // @ts-ignore
@@ -98,6 +111,10 @@ document
 
 // @ts-ignore
 document.getElementById("exportFull").addEventListener("click", handleExportClick);
+document.getElementById("ctaTrial").addEventListener("click", handleTrialCta);
+document
+  .getElementById("ctaSubscribe")
+  .addEventListener("click", handleSubscribeCta);
 document
   .getElementById("clearanceCoupon")
   .addEventListener("click", copyClearanceCoupon);
@@ -109,36 +126,69 @@ async function handleExportClick() {
   clearActionFeedback();
   clearPaymentError();
 
-  if (currentPlanInfo.registrationRequired) {
-    promptTrialRegistration(true, true);
+  if (currentPlanInfo.paid || currentPlanInfo.plan === "trial") {
+    await runExport(null);
     return;
   }
 
-  if (currentPlanInfo.paid) {
-    exportContacts(null);
-    return;
-  }
-
-  if (currentPlanInfo.plan === "trial" && currentPlanInfo.trialExportAvailable) {
-    const exported = await exportContacts(TRIAL_CONTACT_LIMIT);
+  if (currentPlanInfo.plan === "preview" && currentPlanInfo.freeExportAvailable) {
+    const exported = await runExport(FREE_EXPORT_CONTACT_LIMIT);
     if (exported) {
       const recordResponse = await sendRuntimeMessage({
-        action: "recordTrialExport",
+        action: "recordFreeExport",
       });
       if (!recordResponse?.ok) {
-        showPaymentError(
-          recordResponse?.error || "Could not finalize trial export."
-        );
+        showPaymentError(t("recordExportFailed"));
+      } else {
+        track("free_export_used", {
+          contact_count_bucket: planAccess.contactCountBucket(
+            Math.min(
+              currentGroupData?.contacts?.length || 0,
+              FREE_EXPORT_CONTACT_LIMIT
+            )
+          ),
+        });
+        track("free_limit_reached");
+        freeLimitTracked = true;
       }
       await refreshPlanInfo();
       updatePlanUi();
+      showActionFeedback(t("exportSuccess"), "success");
     }
     return;
   }
 
+  if (
+    currentPlanInfo.plan === "preview_exhausted" ||
+    currentPlanInfo.registrationRequired
+  ) {
+    if (!freeLimitTracked) {
+      track("free_limit_reached");
+      freeLimitTracked = true;
+    }
+    await handleTrialCta();
+    return;
+  }
+
+  await handleSubscribeCta();
+}
+
+async function handleTrialCta() {
+  track("trial_cta_clicked");
+  const response = await sendRuntimeMessage({ action: "extpayOpenTrialPage" });
+  if (!response?.ok) {
+    showPaymentError(t("trialOpenFailed"));
+  }
+}
+
+async function handleSubscribeCta() {
+  track("upgrade_cta_clicked", {
+    plan: "yearly",
+    currency: currentPlanInfo.checkoutCurrency || planAccess.checkoutCurrency(),
+  });
   const response = await sendRuntimeMessage({ action: "extpayOpenPaymentPage" });
   if (!response?.ok) {
-    showPaymentError(response?.error || "Could not open the payment page.");
+    showPaymentError(t("paymentOpenFailed"));
   }
 }
 
@@ -160,24 +210,21 @@ function formatTrialTimeRemaining(trialEndsAt) {
   if (!trialEndsAt) return "";
 
   const remainingMs = new Date(trialEndsAt).getTime() - Date.now();
-  if (remainingMs <= 0) return "Trial expired.";
+  if (remainingMs <= 0) return t("trialExpired");
 
-  const hours = Math.floor(remainingMs / (60 * 60 * 1000));
+  const days = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+  const hours = Math.floor(
+    (remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)
+  );
   const minutes = Math.floor((remainingMs % (60 * 60 * 1000)) / (60 * 1000));
 
+  if (days > 0) {
+    return t("trialRemainingDaysHours", [String(days), String(hours)]);
+  }
   if (hours > 0) {
-    return `${hours}h ${minutes}m remaining in trial.`;
+    return t("trialRemainingHoursMinutes", [String(hours), String(minutes)]);
   }
-
-  return `${minutes}m remaining in trial.`;
-}
-
-function getTrialBlockedHint() {
-  if (!currentPlanInfo.trialActive) {
-    return "Your 1-day trial has expired. Subscribe to export contacts.";
-  }
-
-  return "Your trial export was used. Subscribe to export contacts.";
+  return t("trialRemainingMinutes", [String(minutes)]);
 }
 
 function isClearanceCampaignActive() {
@@ -204,15 +251,14 @@ function showClearanceCopyFeedback(copied) {
   const hint = document.getElementById("clearanceHint");
 
   if (!copied) {
-    hint.textContent = `Não foi possível copiar. Use o cupom ${CLEARANCE_COUPON}.`;
+    hint.textContent = t("clearanceCopyFailed", [CLEARANCE_COUPON]);
     return;
   }
 
-  action.textContent = "Copiado";
-  hint.textContent =
-    "Cupom WA_09 copiado. No Stripe, clique em Adicionar código promocional e cole.";
+  action.textContent = t("clearanceCopied");
+  hint.textContent = t("clearanceCopiedCheckout", [CLEARANCE_COUPON]);
   window.setTimeout(() => {
-    action.textContent = "Copiar";
+    action.textContent = t("clearanceCopy");
   }, 2000);
 }
 
@@ -224,74 +270,125 @@ async function copyClearanceCoupon() {
 async function handleClearanceSubscribe() {
   const copied = await writeClearanceCoupon();
   showClearanceCopyFeedback(copied);
+  track("upgrade_cta_clicked", {
+    plan: "yearly",
+    currency: currentPlanInfo.checkoutCurrency || planAccess.checkoutCurrency(),
+  });
 
   const response = await sendRuntimeMessage({ action: "extpayOpenPaymentPage" });
   if (!response?.ok) {
-    document.getElementById("clearanceHint").textContent =
-      response?.error || "Não foi possível abrir a página de contratação.";
+    document.getElementById("clearanceHint").textContent = t("clearanceOpenFailed");
   }
+}
+
+function needsConversionCta() {
+  return (
+    currentPlanInfo.plan === "preview_exhausted" ||
+    currentPlanInfo.plan === "trial_blocked"
+  );
+}
+
+function updateCtaCard() {
+  const ctaCard = document.getElementById("ctaCard");
+  const ctaTitle = document.getElementById("ctaTitle");
+  const ctaBody = document.getElementById("ctaBody");
+  const trialButton = document.getElementById("ctaTrial");
+  const subscribeButton = document.getElementById("ctaSubscribe");
+
+  if (!needsConversionCta()) {
+    ctaCard.hidden = true;
+    return;
+  }
+
+  ctaCard.hidden = false;
+
+  if (currentPlanInfo.plan === "preview_exhausted") {
+    ctaTitle.textContent = t("ctaPreviewTitle");
+    ctaBody.textContent = t("ctaPreviewBody");
+    trialButton.hidden = false;
+    subscribeButton.hidden = false;
+    return;
+  }
+
+  ctaTitle.textContent = t("ctaTrialEndedTitle");
+  ctaBody.textContent = t("ctaTrialEndedBody");
+  trialButton.hidden = true;
+  subscribeButton.hidden = false;
 }
 
 function updatePlanUi() {
   updateClearanceBanner();
+  updateCtaCard();
   const planCard = document.getElementById("planCard");
   const planStatusElement = document.getElementById("planStatus");
   const exportHintElement = document.getElementById("exportHint");
   const exportButton = document.getElementById("exportFull");
   const actionsElement = document.getElementById("actions");
 
-  clearActionFeedback();
   clearPaymentError();
 
   // @ts-ignore
   planCard.style.display = "block";
   // @ts-ignore
   actionsElement.classList.add("single-action");
-
-  if (currentPlanInfo.registrationRequired) {
-    // @ts-ignore
-    planStatusElement.textContent = "Trial registration required";
-    // @ts-ignore
-    exportHintElement.textContent =
-      `Start your 1-day trial: one export of up to ${TRIAL_CONTACT_LIMIT} contacts.`;
-    // @ts-ignore
-    exportButton.textContent = "Start Trial";
-    return;
-  }
+  exportButton.hidden = false;
 
   if (currentPlanInfo.paid) {
     // @ts-ignore
     planCard.style.display = "none";
     // @ts-ignore
-    exportButton.textContent = "Export";
+    exportButton.textContent = t("btnExport");
     return;
   }
 
-  if (currentPlanInfo.plan === "trial" && currentPlanInfo.trialExportAvailable) {
+  if (currentPlanInfo.plan === "preview" && currentPlanInfo.freeExportAvailable) {
     const exportCount = Math.min(
       currentGroupData?.contacts?.length || 0,
-      TRIAL_CONTACT_LIMIT
+      FREE_EXPORT_CONTACT_LIMIT
     );
     // @ts-ignore
-    planStatusElement.textContent = "Trial active";
+    planStatusElement.textContent = t("planPreview");
     // @ts-ignore
-    exportHintElement.textContent = `One export of up to ${TRIAL_CONTACT_LIMIT} contacts. ${formatTrialTimeRemaining(currentPlanInfo.trialEndsAt)}`;
+    exportHintElement.textContent = t("hintPreview", [
+      String(FREE_EXPORT_CONTACT_LIMIT),
+    ]);
     // @ts-ignore
-    exportButton.textContent = `Export Trial (${exportCount})`;
+    exportButton.textContent = t("btnExportFree", [String(exportCount)]);
+    return;
+  }
+
+  if (currentPlanInfo.plan === "trial" && currentPlanInfo.trialActive) {
+    // @ts-ignore
+    planStatusElement.textContent = t("planTrial");
+    // @ts-ignore
+    exportHintElement.textContent = t("hintTrial", [
+      formatTrialTimeRemaining(currentPlanInfo.trialEndsAt),
+    ]);
+    // @ts-ignore
+    exportButton.textContent = t("btnExport");
     return;
   }
 
   // @ts-ignore
-  planStatusElement.textContent = "Trial ended";
+  planStatusElement.textContent =
+    currentPlanInfo.plan === "preview_exhausted"
+      ? t("planPreviewUsed")
+      : t("planTrialEnded");
   // @ts-ignore
-  exportHintElement.textContent = getTrialBlockedHint();
-  // @ts-ignore
-  exportButton.textContent = "Subscribe";
+  exportHintElement.textContent =
+    currentPlanInfo.plan === "preview_exhausted"
+      ? t("hintPreviewUsed")
+      : t("hintTrialExpired");
+  exportButton.hidden = true;
 }
 
-async function exportContacts(limit) {
+async function runExport(limit) {
   if (!currentPlanInfo.canExport && !currentPlanInfo.paid) {
-    showActionFeedback("Export is not available on your current plan.", "error");
+    showActionFeedback(t("exportUnavailable"), "error");
+    track("export_failed", {
+      format: document.getElementById("formatSelect").value,
+      user_state: userState(),
+    });
     return false;
   }
 
@@ -306,7 +403,7 @@ async function exportContacts(limit) {
   });
 
   setExportButtonDisabled(true);
-  showActionFeedback("Exporting file...", "loading");
+  showActionFeedback(t("exporting"), "loading");
   clearPaymentError();
 
   let mimeType = "text/plain";
@@ -318,7 +415,8 @@ async function exportContacts(limit) {
 
   if (!currentGroupData?.contacts?.length || !currentGroupData?.groupName) {
     setExportButtonDisabled(false);
-    showActionFeedback("No group data available to export.", "error");
+    showActionFeedback(t("noGroupData"), "error");
+    track("export_failed", { format: format, user_state: userState() });
     return false;
   }
 
@@ -350,16 +448,18 @@ async function exportContacts(limit) {
 
   try {
     downloadLink.click();
-    showActionFeedback(
-      "File generated. Check your Downloads folder.",
-      "success"
-    );
+    showActionFeedback(t("exportSuccess"), "success");
+    track("export_completed", {
+      format: format,
+      contact_count_bucket: planAccess.contactCountBucket(
+        cleanContacts.length
+      ),
+      user_state: userState(),
+    });
     return true;
   } catch (error) {
-    showActionFeedback(
-      error?.message || "Could not start the download.",
-      "error"
-    );
+    showActionFeedback(t("downloadFailed"), "error");
+    track("export_failed", { format: format, user_state: userState() });
     return false;
   } finally {
     setExportButtonDisabled(false);
@@ -383,7 +483,7 @@ function getContactName(contact, index) {
     return name.replace(/;/g, ",");
   }
 
-  return `Contact ${index + 1}`;
+  return t("contactFallback", [String(index + 1)]) || `Contact ${index + 1}`;
 }
 
 function sanitizeFilename(name) {
@@ -521,35 +621,6 @@ function saveSelections() {
 function showPaymentError(message) {
   // @ts-ignore
   document.getElementById("paymentError").textContent = message;
-}
-
-async function promptTrialRegistration(showMessage, forceOpen) {
-  if (hasPromptedTrialRegistration && !forceOpen) {
-    if (showMessage) {
-      showActionFeedback(
-        "Complete your trial registration to continue.",
-        "loading"
-      );
-    }
-    return;
-  }
-
-  hasPromptedTrialRegistration = true;
-
-  if (showMessage) {
-    showActionFeedback(
-      "Complete your trial registration to continue.",
-      "loading"
-    );
-  }
-
-  const response = await sendRuntimeMessage({ action: "extpayOpenTrialPage" });
-  if (!response?.ok) {
-    hasPromptedTrialRegistration = false;
-    showPaymentError(
-      response?.error || "Could not open the trial registration page."
-    );
-  }
 }
 
 function clearPaymentError() {

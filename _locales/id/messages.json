@@ -1,0 +1,214 @@
+{
+  "appName": {
+    "message": "WADownload – Ekspor Kontak Grup WhatsApp ke Excel/CSV",
+    "description": "Extension name, max 75 characters. Keep WhatsApp."
+  },
+  "appDesc": {
+    "message": "Ekspor kontak dan nomor grup WhatsApp ke CSV, TXT, atau Excel. 1 ekspor gratis, tanpa daftar. Berfungsi di WhatsApp Web.",
+    "description": "Extension description, max 132 characters. Keep WhatsApp."
+  },
+  "actionTitle": {
+    "message": "WADownload - Ekspor kontak grup WhatsApp",
+    "description": "Toolbar icon tooltip"
+  },
+  "headerTitle": {
+    "message": "WADownload",
+    "description": "Short product name in the side panel header"
+  },
+  "headerSubtitle": {
+    "message": "Ekspor kontak dari grup WhatsApp Anda",
+    "description": "Side panel header subtitle"
+  },
+  "iconAlt": {
+    "message": "Ikon WADownload",
+    "description": "Alt text for the extension icon"
+  },
+  "groupNotFound": {
+    "message": "Buka WhatsApp Web dan klik sebuah grup untuk memuat kontaknya di sini.",
+    "description": "Empty state when no WhatsApp group is open"
+  },
+  "unnamedGroup": {
+    "message": "Grup tanpa nama",
+    "description": "Fallback name when a group has no title"
+  },
+  "labelGroup": {
+    "message": "Grup",
+    "description": "Label for the current group name"
+  },
+  "labelContacts": {
+    "message": "Kontak",
+    "description": "Label for the contact count"
+  },
+  "labelFormat": {
+    "message": "Format",
+    "description": "Label for the export file format"
+  },
+  "labelPhoneFormat": {
+    "message": "Format telepon",
+    "description": "Label for the phone number format"
+  },
+  "btnExport": {
+    "message": "Ekspor",
+    "description": "Primary export button for trial and paid users"
+  },
+  "btnExportFree": {
+    "message": "Ekspor gratis ($1)",
+    "description": "Free preview export button. $1 is the contact count."
+  },
+  "btnStartTrial": {
+    "message": "Mulai uji coba gratis 7 hari",
+    "description": "CTA to start the 7-day free trial"
+  },
+  "btnSubscribe": {
+    "message": "Berlangganan",
+    "description": "CTA to open the paid checkout"
+  },
+  "planPreview": {
+    "message": "Ekspor gratis tersedia",
+    "description": "Plan status while the free export is available"
+  },
+  "hintPreview": {
+    "message": "1 ekspor gratis hingga $1 kontak. Tanpa daftar.",
+    "description": "Hint for the free preview. $1 is the contact cap."
+  },
+  "planPreviewUsed": {
+    "message": "Ekspor gratis sudah digunakan",
+    "description": "Plan status after the free export was used"
+  },
+  "hintPreviewUsed": {
+    "message": "Mulai uji coba gratis 7 hari atau berlangganan untuk mengekspor lebih banyak kontak.",
+    "description": "Hint after the free export was used"
+  },
+  "planTrial": {
+    "message": "Uji coba 7 hari aktif",
+    "description": "Plan status during the 7-day trial"
+  },
+  "hintTrial": {
+    "message": "Akses ekspor penuh selama uji coba. $1",
+    "description": "Hint during the trial. $1 is the remaining-time text."
+  },
+  "trialRemainingDaysHours": {
+    "message": "Sisa uji coba $1h $2j.",
+    "description": "Remaining trial time. $1 days, $2 hours."
+  },
+  "trialRemainingHoursMinutes": {
+    "message": "Sisa uji coba $1j $2m.",
+    "description": "Remaining trial time. $1 hours, $2 minutes."
+  },
+  "trialRemainingMinutes": {
+    "message": "Sisa uji coba $1m.",
+    "description": "Remaining trial time. $1 minutes."
+  },
+  "trialExpired": {
+    "message": "Uji coba telah berakhir.",
+    "description": "Shown when the trial timer reaches zero"
+  },
+  "planTrialEnded": {
+    "message": "Uji coba berakhir",
+    "description": "Plan status after the 7-day trial ends"
+  },
+  "hintTrialExpired": {
+    "message": "Uji coba 7 hari Anda telah berakhir. Berlangganan untuk mengekspor kontak.",
+    "description": "Hint after the 7-day trial ends"
+  },
+  "ctaPreviewTitle": {
+    "message": "Ekspor gratis Anda sudah selesai",
+    "description": "Title of the CTA card after the free export"
+  },
+  "ctaPreviewBody": {
+    "message": "Mulai uji coba gratis 7 hari untuk ekspor penuh, atau berlangganan agar tetap memakai WADownload.",
+    "description": "Body of the CTA card after the free export"
+  },
+  "ctaTrialEndedTitle": {
+    "message": "Berlangganan untuk terus mengekspor",
+    "description": "Title of the CTA card after the trial ends"
+  },
+  "ctaTrialEndedBody": {
+    "message": "Uji coba 7 hari Anda telah berakhir. Berlangganan untuk mengekspor lagi kontak grup WhatsApp.",
+    "description": "Body of the CTA card after the trial ends"
+  },
+  "exportUnavailable": {
+    "message": "Ekspor tidak tersedia pada paket Anda saat ini.",
+    "description": "Error when export is blocked by the current plan"
+  },
+  "exporting": {
+    "message": "Mengekspor file...",
+    "description": "Loading message while the file is generated"
+  },
+  "noGroupData": {
+    "message": "Tidak ada data grup untuk diekspor.",
+    "description": "Error when export is clicked without group data"
+  },
+  "exportSuccess": {
+    "message": "File dibuat. Periksa folder Unduhan Anda.",
+    "description": "Success message after the file is generated"
+  },
+  "downloadFailed": {
+    "message": "Tidak dapat memulai unduhan.",
+    "description": "Error when the browser download cannot start"
+  },
+  "trialOpenFailed": {
+    "message": "Tidak dapat membuka halaman pendaftaran uji coba.",
+    "description": "Error when the ExtensionPay trial page cannot open"
+  },
+  "paymentOpenFailed": {
+    "message": "Tidak dapat membuka halaman pembayaran.",
+    "description": "Error when the ExtensionPay payment page cannot open"
+  },
+  "recordExportFailed": {
+    "message": "Tidak dapat menyelesaikan ekspor gratis.",
+    "description": "Error when the free export cannot be recorded"
+  },
+  "contactFallback": {
+    "message": "Kontak $1",
+    "description": "Fallback contact name. $1 is the contact index."
+  },
+  "clearanceTitle": {
+    "message": "Obral",
+    "description": "Clearance banner title"
+  },
+  "clearanceBadge": {
+    "message": "-50%",
+    "description": "Clearance discount badge"
+  },
+  "clearanceDesc": {
+    "message": "Diskon 50% untuk paket tahunan. Gunakan kupon ini saat checkout:",
+    "description": "Clearance banner description"
+  },
+  "clearanceCoupon": {
+    "message": "Kupon",
+    "description": "Clearance coupon label"
+  },
+  "clearanceCopy": {
+    "message": "Salin",
+    "description": "Copy coupon button"
+  },
+  "clearanceCopied": {
+    "message": "Tersalin",
+    "description": "Copy coupon button after success"
+  },
+  "clearanceHint": {
+    "message": "Salin dan tempel di Stripe, pada Tambahkan kode promosi.",
+    "description": "Clearance coupon instructions"
+  },
+  "clearanceSubscribe": {
+    "message": "Berlangganan sekarang →",
+    "description": "Clearance banner subscribe button"
+  },
+  "clearanceNote": {
+    "message": "Berlaku hingga 01/11/2026",
+    "description": "Clearance banner expiry note"
+  },
+  "clearanceCopyFailed": {
+    "message": "Tidak dapat menyalin. Gunakan kupon $1.",
+    "description": "Error when the coupon cannot be copied. $1 is the coupon code."
+  },
+  "clearanceOpenFailed": {
+    "message": "Tidak dapat membuka halaman pembayaran.",
+    "description": "Error when checkout cannot open from the clearance banner"
+  },
+  "clearanceCopiedCheckout": {
+    "message": "Kupon $1 tersalin. Di Stripe, klik Tambahkan kode promosi lalu tempel.",
+    "description": "Hint after copying the coupon on the way to checkout. $1 is the coupon code."
+  }
+}

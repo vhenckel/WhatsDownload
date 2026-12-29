@@ -262,13 +262,36 @@ body {
 /* Cards */
 
 .content-card,
-.empty-state {
+.empty-state,
+.cta-card {
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(14px);
+}
+
+.cta-card[hidden] {
+  display: none;
+}
+
+.cta-title {
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.cta-body {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.cta-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .empty-state {
@@ -500,4 +523,23 @@ select:focus-visible {
 #actionFeedback.is-error,
 #paymentError {
   color: var(--danger);
+}
+
+html[dir="rtl"] .hero-copy,
+html[dir="rtl"] .clearance-copy,
+html[dir="rtl"] .cta-card,
+html[dir="rtl"] .plan-card,
+html[dir="rtl"] .field-group,
+html[dir="rtl"] .summary-item {
+  text-align: right;
+}
+
+html[dir="rtl"] .plan-card {
+  border-left-width: 1px;
+  border-right: 4px solid var(--brand);
+}
+
+html[dir="rtl"] select {
+  padding: 0 14px 0 40px;
+  background-position: left 14px center;
 }

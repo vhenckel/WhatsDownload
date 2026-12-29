@@ -1,0 +1,214 @@
+{
+  "appName": {
+    "message": "WADownload – WhatsApp-Gruppenkontakte nach Excel/CSV exportieren",
+    "description": "Extension name, max 75 characters. Keep WhatsApp."
+  },
+  "appDesc": {
+    "message": "Kontakte und Nummern aus WhatsApp-Gruppen als CSV, TXT oder Excel exportieren. 1 Export gratis, ohne Anmeldung. In WhatsApp Web.",
+    "description": "Extension description, max 132 characters. Keep WhatsApp."
+  },
+  "actionTitle": {
+    "message": "WADownload - WhatsApp-Gruppenkontakte exportieren",
+    "description": "Toolbar icon tooltip"
+  },
+  "headerTitle": {
+    "message": "WADownload",
+    "description": "Short product name in the side panel header"
+  },
+  "headerSubtitle": {
+    "message": "Kontakte aus Ihren WhatsApp-Gruppen exportieren",
+    "description": "Side panel header subtitle"
+  },
+  "iconAlt": {
+    "message": "WADownload-Symbol",
+    "description": "Alt text for the extension icon"
+  },
+  "groupNotFound": {
+    "message": "Öffnen Sie WhatsApp Web und klicken Sie auf eine Gruppe, um die Kontakte hier zu laden.",
+    "description": "Empty state when no WhatsApp group is open"
+  },
+  "unnamedGroup": {
+    "message": "Unbenannte Gruppe",
+    "description": "Fallback name when a group has no title"
+  },
+  "labelGroup": {
+    "message": "Gruppe",
+    "description": "Label for the current group name"
+  },
+  "labelContacts": {
+    "message": "Kontakte",
+    "description": "Label for the contact count"
+  },
+  "labelFormat": {
+    "message": "Format",
+    "description": "Label for the export file format"
+  },
+  "labelPhoneFormat": {
+    "message": "Telefonformat",
+    "description": "Label for the phone number format"
+  },
+  "btnExport": {
+    "message": "Exportieren",
+    "description": "Primary export button for trial and paid users"
+  },
+  "btnExportFree": {
+    "message": "Gratis-Export ($1)",
+    "description": "Free preview export button. $1 is the contact count."
+  },
+  "btnStartTrial": {
+    "message": "7-tägige kostenlose Testversion starten",
+    "description": "CTA to start the 7-day free trial"
+  },
+  "btnSubscribe": {
+    "message": "Abonnieren",
+    "description": "CTA to open the paid checkout"
+  },
+  "planPreview": {
+    "message": "Gratis-Export verfügbar",
+    "description": "Plan status while the free export is available"
+  },
+  "hintPreview": {
+    "message": "1 Gratis-Export mit bis zu $1 Kontakten. Ohne Anmeldung.",
+    "description": "Hint for the free preview. $1 is the contact cap."
+  },
+  "planPreviewUsed": {
+    "message": "Gratis-Export verwendet",
+    "description": "Plan status after the free export was used"
+  },
+  "hintPreviewUsed": {
+    "message": "Starten Sie die 7-tägige Testversion oder abonnieren Sie, um weitere Kontakte zu exportieren.",
+    "description": "Hint after the free export was used"
+  },
+  "planTrial": {
+    "message": "7-Tage-Testversion aktiv",
+    "description": "Plan status during the 7-day trial"
+  },
+  "hintTrial": {
+    "message": "Voller Exportzugriff während der Testversion. $1",
+    "description": "Hint during the trial. $1 is the remaining-time text."
+  },
+  "trialRemainingDaysHours": {
+    "message": "Noch $1 T. $2 Std. in der Testversion.",
+    "description": "Remaining trial time. $1 days, $2 hours."
+  },
+  "trialRemainingHoursMinutes": {
+    "message": "Noch $1 Std. $2 Min. in der Testversion.",
+    "description": "Remaining trial time. $1 hours, $2 minutes."
+  },
+  "trialRemainingMinutes": {
+    "message": "Noch $1 Min. in der Testversion.",
+    "description": "Remaining trial time. $1 minutes."
+  },
+  "trialExpired": {
+    "message": "Die Testversion ist abgelaufen.",
+    "description": "Shown when the trial timer reaches zero"
+  },
+  "planTrialEnded": {
+    "message": "Testversion beendet",
+    "description": "Plan status after the 7-day trial ends"
+  },
+  "hintTrialExpired": {
+    "message": "Ihre 7-tägige Testversion ist beendet. Abonnieren Sie, um Kontakte zu exportieren.",
+    "description": "Hint after the 7-day trial ends"
+  },
+  "ctaPreviewTitle": {
+    "message": "Ihr Gratis-Export ist abgeschlossen",
+    "description": "Title of the CTA card after the free export"
+  },
+  "ctaPreviewBody": {
+    "message": "Starten Sie die 7-tägige Testversion für volle Exporte oder abonnieren Sie, um WADownload weiter zu nutzen.",
+    "description": "Body of the CTA card after the free export"
+  },
+  "ctaTrialEndedTitle": {
+    "message": "Abonnieren, um weiter zu exportieren",
+    "description": "Title of the CTA card after the trial ends"
+  },
+  "ctaTrialEndedBody": {
+    "message": "Ihre 7-tägige Testversion ist beendet. Abonnieren Sie, um wieder WhatsApp-Gruppenkontakte zu exportieren.",
+    "description": "Body of the CTA card after the trial ends"
+  },
+  "exportUnavailable": {
+    "message": "Der Export ist in Ihrem aktuellen Plan nicht verfügbar.",
+    "description": "Error when export is blocked by the current plan"
+  },
+  "exporting": {
+    "message": "Datei wird exportiert...",
+    "description": "Loading message while the file is generated"
+  },
+  "noGroupData": {
+    "message": "Keine Gruppendaten zum Exportieren vorhanden.",
+    "description": "Error when export is clicked without group data"
+  },
+  "exportSuccess": {
+    "message": "Datei erstellt. Prüfen Sie Ihren Download-Ordner.",
+    "description": "Success message after the file is generated"
+  },
+  "downloadFailed": {
+    "message": "Der Download konnte nicht gestartet werden.",
+    "description": "Error when the browser download cannot start"
+  },
+  "trialOpenFailed": {
+    "message": "Die Registrierungsseite der Testversion konnte nicht geöffnet werden.",
+    "description": "Error when the ExtensionPay trial page cannot open"
+  },
+  "paymentOpenFailed": {
+    "message": "Die Zahlungsseite konnte nicht geöffnet werden.",
+    "description": "Error when the ExtensionPay payment page cannot open"
+  },
+  "recordExportFailed": {
+    "message": "Der Gratis-Export konnte nicht abgeschlossen werden.",
+    "description": "Error when the free export cannot be recorded"
+  },
+  "contactFallback": {
+    "message": "Kontakt $1",
+    "description": "Fallback contact name. $1 is the contact index."
+  },
+  "clearanceTitle": {
+    "message": "Räumungsverkauf",
+    "description": "Clearance banner title"
+  },
+  "clearanceBadge": {
+    "message": "-50%",
+    "description": "Clearance discount badge"
+  },
+  "clearanceDesc": {
+    "message": "50 % Rabatt auf den Jahresplan. Nutzen Sie diesen Gutschein an der Kasse:",
+    "description": "Clearance banner description"
+  },
+  "clearanceCoupon": {
+    "message": "Gutschein",
+    "description": "Clearance coupon label"
+  },
+  "clearanceCopy": {
+    "message": "Kopieren",
+    "description": "Copy coupon button"
+  },
+  "clearanceCopied": {
+    "message": "Kopiert",
+    "description": "Copy coupon button after success"
+  },
+  "clearanceHint": {
+    "message": "Kopieren Sie ihn und fügen Sie ihn bei Stripe unter Aktionscode hinzufügen ein.",
+    "description": "Clearance coupon instructions"
+  },
+  "clearanceSubscribe": {
+    "message": "Jetzt abonnieren →",
+    "description": "Clearance banner subscribe button"
+  },
+  "clearanceNote": {
+    "message": "Gültig bis 01.11.2026",
+    "description": "Clearance banner expiry note"
+  },
+  "clearanceCopyFailed": {
+    "message": "Kopieren fehlgeschlagen. Verwenden Sie den Gutschein $1.",
+    "description": "Error when the coupon cannot be copied. $1 is the coupon code."
+  },
+  "clearanceOpenFailed": {
+    "message": "Die Zahlungsseite konnte nicht geöffnet werden.",
+    "description": "Error when checkout cannot open from the clearance banner"
+  },
+  "clearanceCopiedCheckout": {
+    "message": "Gutschein $1 kopiert. Klicken Sie bei Stripe auf Aktionscode hinzufügen und fügen Sie ihn ein.",
+    "description": "Hint after copying the coupon on the way to checkout. $1 is the coupon code."
+  }
+}

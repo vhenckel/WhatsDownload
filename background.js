@@ -1,6 +1,6 @@
-/* global ExtPay, importScripts, chrome */
+/* global ExtPay, importScripts, chrome, WadownloadPlanAccess, WadownloadTelemetry */
 
-importScripts("ExtPay.js");
+importScripts("ExtPay.js", "ga4-config.js", "plan-access.js", "telemetry.js");
 
 // O clique no ícone abre o side panel (popup.html) em vez do popup.
 // @ts-ignore
@@ -14,33 +14,12 @@ if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
 }
 
 const EXTPAY_EXTENSION_ID = "whatsdownload";
-const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
-const TRIAL_CONTACT_LIMIT = 50;
-const TRIAL_EXPORT_STORAGE_KEY = "trial_export_used_by_email";
+const planAccess = WadownloadPlanAccess;
+const telemetry = WadownloadTelemetry;
 // @ts-ignore
 const extpay = ExtPay(EXTPAY_EXTENSION_ID);
 
 extpay.startBackground();
-
-function parseTrialStartedAt(value) {
-  if (!value) return null;
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function getTrialUserKey(user) {
-  const email = String(user?.email || "").trim().toLowerCase();
-  if (email) return email;
-  const apiKey = String(user?.apiKey || user?.extensionpay_api_key || "").trim();
-  return apiKey || null;
-}
-
-function isTrialExportUsed(usageMap, userKey) {
-  if (!userKey || !usageMap || typeof usageMap !== "object") {
-    return false;
-  }
-  return Boolean(usageMap[userKey]);
-}
 
 function getStorage(keys) {
   return new Promise((resolve) => {
@@ -58,90 +37,31 @@ function setStorage(items) {
   });
 }
 
-function normalizeExtPayUser(user, trialExportUsed) {
-  if (!user) {
-    return {
-      paid: false,
-      registered: false,
-      registrationRequired: true,
-      plan: "unregistered",
-      trialActive: false,
-      trialExportAvailable: false,
-      canExport: false,
-      exportLimit: 0,
-      trialEndsAt: null,
-    };
+function checkoutHints() {
+  let uiLanguage = "";
+  try {
+    // @ts-ignore
+    uiLanguage = chrome.i18n.getUILanguage() || "";
+  } catch (error) {
+    uiLanguage = "";
   }
+  return { uiLanguage: uiLanguage };
+}
 
-  if (user.paid === true) {
-    return {
-      ...user,
-      paid: true,
-      registered: true,
-      registrationRequired: false,
-      plan: "paid",
-      trialActive: false,
-      trialExportAvailable: false,
-      canExport: true,
-      exportLimit: null,
-      trialEndsAt: null,
-    };
-  }
-
-  const isRegistered = Boolean(user.email && user.trialStartedAt);
-  if (!isRegistered) {
-    return {
-      ...user,
-      paid: false,
-      registered: false,
-      registrationRequired: true,
-      plan: "unregistered",
-      trialActive: false,
-      trialExportAvailable: false,
-      canExport: false,
-      exportLimit: 0,
-      trialEndsAt: null,
-    };
-  }
-
-  const trialStartedAt = parseTrialStartedAt(user.trialStartedAt);
-  const trialEndsAt = trialStartedAt
-    ? new Date(trialStartedAt.getTime() + TRIAL_DURATION_MS)
-    : null;
-  const trialActive = trialEndsAt ? Date.now() < trialEndsAt.getTime() : false;
-  const trialExportAvailable = trialActive && !trialExportUsed;
-  const trialBlocked = !trialActive || trialExportUsed;
-
-  return {
-    ...user,
-    paid: false,
-    registered: true,
-    registrationRequired: false,
-    plan: trialBlocked ? "trial_blocked" : "trial",
-    trialActive,
-    trialExportAvailable,
-    canExport: trialExportAvailable,
-    exportLimit: trialExportAvailable ? TRIAL_CONTACT_LIMIT : 0,
-    trialEndsAt: trialEndsAt ? trialEndsAt.toISOString() : null,
-  };
+async function readFreeExportUsed() {
+  const storage = await getStorage({
+    [planAccess.FREE_EXPORT_USED_KEY]: false,
+  });
+  return Boolean(storage[planAccess.FREE_EXPORT_USED_KEY]);
 }
 
 async function buildPlanInfo(rawUser) {
-  const storage = await getStorage({
-    [TRIAL_EXPORT_STORAGE_KEY]: {},
-    extensionpay_api_key: null,
-  });
-  const usageMap = storage[TRIAL_EXPORT_STORAGE_KEY] || {};
-  const user = rawUser ? { ...rawUser } : null;
-
-  if (user && !user.apiKey && storage.extensionpay_api_key) {
-    user.apiKey = storage.extensionpay_api_key;
-  }
-
-  const userKey = getTrialUserKey(user);
-  const trialExportUsed = isTrialExportUsed(usageMap, userKey);
-
-  return normalizeExtPayUser(user, trialExportUsed);
+  const freeExportUsed = await readFreeExportUsed();
+  return planAccess.normalizePlanInfo(
+    rawUser || null,
+    freeExportUsed,
+    checkoutHints()
+  );
 }
 
 function saveCachedUser(user, callback) {
@@ -183,27 +103,28 @@ function toBase64Utf8(value) {
   return btoa(binary);
 }
 
-async function recordTrialExportForUser(rawUser) {
-  const planInfo = await buildPlanInfo(rawUser);
+async function recordFreeExport() {
+  const planInfo = await getCachedUser();
 
-  if (planInfo.plan !== "trial" || !planInfo.trialExportAvailable) {
-    return { ok: false, error: "Trial export is not available." };
+  if (planInfo.plan !== "preview" || !planInfo.freeExportAvailable) {
+    return { ok: false, error: "free_export_unavailable" };
   }
 
-  const userKey = getTrialUserKey(rawUser);
-  if (!userKey) {
-    return { ok: false, error: "Could not identify trial user." };
-  }
-
-  const storage = await getStorage({ [TRIAL_EXPORT_STORAGE_KEY]: {} });
-  const usageMap = { ...(storage[TRIAL_EXPORT_STORAGE_KEY] || {}) };
-  usageMap[userKey] = new Date().toISOString();
-  await setStorage({ [TRIAL_EXPORT_STORAGE_KEY]: usageMap });
-
-  const updatedPlanInfo = await buildPlanInfo(rawUser);
+  await setStorage({ [planAccess.FREE_EXPORT_USED_KEY]: true });
+  const updatedPlanInfo = await buildPlanInfo(
+    (await getStorage({ extpay_user: null })).extpay_user
+  );
   saveCachedUser(updatedPlanInfo);
 
   return { ok: true, user: updatedPlanInfo };
+}
+
+function trackEvent(name, params) {
+  try {
+    telemetry.sendEvent(name, params);
+  } catch (error) {
+    // Telemetry must never affect extension behavior.
+  }
 }
 
 refreshExtPayUserAndSave();
@@ -214,12 +135,16 @@ chrome.runtime.onStartup.addListener(() => {
 });
 
 // @ts-ignore
-chrome.runtime.onInstalled.addListener(() => {
-  refreshExtPayUserAndSave();
-});
-
-// @ts-ignore
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === "ga4Event") {
+    Promise.resolve(telemetry.sendEvent(request.name, request.params))
+      .catch(function () {})
+      .then(function () {
+        sendResponse({ ok: true });
+      });
+    return true;
+  }
+
   if (request.action === "extpayGetUser") {
     let responded = false;
 
@@ -242,23 +167,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
-  if (request.action === "recordTrialExport") {
-    extpay
-      .getUser()
-      .then((user) => recordTrialExportForUser(user || null))
+  if (request.action === "recordFreeExport") {
+    recordFreeExport()
       .then((result) => sendResponse(result))
-      .catch(async () => {
-        const data = await getStorage({ extpay_user: null });
-        const result = await recordTrialExportForUser(data.extpay_user);
-        sendResponse(result);
-      });
+      .catch(() => sendResponse({ ok: false, error: "free_export_unavailable" }));
 
     return true;
   }
 
   if (request.action === "extpayOpenPaymentPage") {
-    extpay
-      .openPaymentPage()
+    getCachedUser()
+      .then((planInfo) => {
+        if (planInfo.paid) {
+          return extpay.openPaymentPage();
+        }
+        return extpay.openPaymentPage(planAccess.checkoutPlanNickname(checkoutHints()));
+      })
       .then(() => sendResponse({ ok: true }))
       .catch((error) =>
         sendResponse({
@@ -272,7 +196,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   if (request.action === "extpayOpenTrialPage") {
     extpay
-      .openTrialPage("1 day")
+      .openTrialPage(planAccess.TRIAL_PERIOD_LABEL)
       .then(() => sendResponse({ ok: true }))
       .catch((error) =>
         sendResponse({
@@ -383,6 +307,20 @@ function openOrRefreshWhatsAppTab() {
 
 // @ts-ignore
 chrome.runtime.onInstalled.addListener(function (details) {
+  refreshExtPayUserAndSave();
+
+  try {
+    if (details.reason === "install" || details.reason === "update") {
+      const installedParams = { reason: details.reason };
+      if (details.reason === "update" && details.previousVersion) {
+        installedParams.previous_version = details.previousVersion;
+      }
+      trackEvent("extension_installed", installedParams);
+    }
+  } catch (error) {
+    // Telemetry must never interfere with install or update behavior.
+  }
+
   if (details.reason === "update") {
     // @ts-ignore
     chrome.tabs.create({

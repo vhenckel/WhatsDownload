@@ -1,14 +1,15 @@
 {
   "update_url": "https://clients2.google.com/service/update2/crx",
   "manifest_version": 3,
-  "name": "WADownload - Groups export",
-  "description": "Instantly export contacts from your groups to a file of your choice.",
-  "version": "4.2.0.1",
+  "name": "__MSG_appName__",
+  "description": "__MSG_appDesc__",
+  "default_locale": "en",
+  "version": "4.3.0.0",
   "author": "Vitor Henckel",
   "minimum_chrome_version": "116",
   "action": {
     "default_icon": "icon.png",
-    "default_title": "WADownload - Exporting contacts from your groups!"
+    "default_title": "__MSG_actionTitle__"
   },
   "side_panel": {
     "default_path": "popup.html"

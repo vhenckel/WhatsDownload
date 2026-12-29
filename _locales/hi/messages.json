@@ -1,0 +1,214 @@
+{
+  "appName": {
+    "message": "WADownload – WhatsApp ग्रुप कॉन्टैक्ट Excel/CSV में एक्सपोर्ट करें",
+    "description": "Extension name, max 75 characters. Keep WhatsApp."
+  },
+  "appDesc": {
+    "message": "WhatsApp ग्रुप के कॉन्टैक्ट और नंबर CSV, TXT या Excel में एक्सपोर्ट करें। 1 एक्सपोर्ट मुफ़्त, बिना साइन-अप। WhatsApp Web पर।",
+    "description": "Extension description, max 132 characters. Keep WhatsApp."
+  },
+  "actionTitle": {
+    "message": "WADownload - WhatsApp ग्रुप संपर्क एक्सपोर्ट करें",
+    "description": "Toolbar icon tooltip"
+  },
+  "headerTitle": {
+    "message": "WADownload",
+    "description": "Short product name in the side panel header"
+  },
+  "headerSubtitle": {
+    "message": "अपने WhatsApp ग्रुप के संपर्क एक्सपोर्ट करें",
+    "description": "Side panel header subtitle"
+  },
+  "iconAlt": {
+    "message": "WADownload आइकन",
+    "description": "Alt text for the extension icon"
+  },
+  "groupNotFound": {
+    "message": "WhatsApp Web खोलें और संपर्क यहाँ लोड करने के लिए किसी ग्रुप पर क्लिक करें।",
+    "description": "Empty state when no WhatsApp group is open"
+  },
+  "unnamedGroup": {
+    "message": "बिना नाम का ग्रुप",
+    "description": "Fallback name when a group has no title"
+  },
+  "labelGroup": {
+    "message": "ग्रुप",
+    "description": "Label for the current group name"
+  },
+  "labelContacts": {
+    "message": "संपर्क",
+    "description": "Label for the contact count"
+  },
+  "labelFormat": {
+    "message": "फ़ॉर्मैट",
+    "description": "Label for the export file format"
+  },
+  "labelPhoneFormat": {
+    "message": "फ़ोन फ़ॉर्मैट",
+    "description": "Label for the phone number format"
+  },
+  "btnExport": {
+    "message": "एक्सपोर्ट",
+    "description": "Primary export button for trial and paid users"
+  },
+  "btnExportFree": {
+    "message": "मुफ़्त एक्सपोर्ट ($1)",
+    "description": "Free preview export button. $1 is the contact count."
+  },
+  "btnStartTrial": {
+    "message": "7 दिन का मुफ़्त ट्रायल शुरू करें",
+    "description": "CTA to start the 7-day free trial"
+  },
+  "btnSubscribe": {
+    "message": "सदस्यता लें",
+    "description": "CTA to open the paid checkout"
+  },
+  "planPreview": {
+    "message": "मुफ़्त एक्सपोर्ट उपलब्ध है",
+    "description": "Plan status while the free export is available"
+  },
+  "hintPreview": {
+    "message": "$1 संपर्कों तक 1 मुफ़्त एक्सपोर्ट। साइनअप की ज़रूरत नहीं।",
+    "description": "Hint for the free preview. $1 is the contact cap."
+  },
+  "planPreviewUsed": {
+    "message": "मुफ़्त एक्सपोर्ट इस्तेमाल हो चुका है",
+    "description": "Plan status after the free export was used"
+  },
+  "hintPreviewUsed": {
+    "message": "और संपर्क एक्सपोर्ट करने के लिए 7 दिन का मुफ़्त ट्रायल शुरू करें या सदस्यता लें।",
+    "description": "Hint after the free export was used"
+  },
+  "planTrial": {
+    "message": "7 दिन का ट्रायल सक्रिय है",
+    "description": "Plan status during the 7-day trial"
+  },
+  "hintTrial": {
+    "message": "ट्रायल के दौरान पूरा एक्सपोर्ट एक्सेस। $1",
+    "description": "Hint during the trial. $1 is the remaining-time text."
+  },
+  "trialRemainingDaysHours": {
+    "message": "ट्रायल में $1दि $2घं शेष।",
+    "description": "Remaining trial time. $1 days, $2 hours."
+  },
+  "trialRemainingHoursMinutes": {
+    "message": "ट्रायल में $1घं $2मि शेष।",
+    "description": "Remaining trial time. $1 hours, $2 minutes."
+  },
+  "trialRemainingMinutes": {
+    "message": "ट्रायल में $1मि शेष।",
+    "description": "Remaining trial time. $1 minutes."
+  },
+  "trialExpired": {
+    "message": "ट्रायल समाप्त हो गया।",
+    "description": "Shown when the trial timer reaches zero"
+  },
+  "planTrialEnded": {
+    "message": "ट्रायल समाप्त",
+    "description": "Plan status after the 7-day trial ends"
+  },
+  "hintTrialExpired": {
+    "message": "आपका 7 दिन का ट्रायल समाप्त हो गया। संपर्क एक्सपोर्ट करने के लिए सदस्यता लें।",
+    "description": "Hint after the 7-day trial ends"
+  },
+  "ctaPreviewTitle": {
+    "message": "आपका मुफ़्त एक्सपोर्ट पूरा हो गया",
+    "description": "Title of the CTA card after the free export"
+  },
+  "ctaPreviewBody": {
+    "message": "पूरे एक्सपोर्ट के लिए 7 दिन का मुफ़्त ट्रायल शुरू करें, या WADownload इस्तेमाल करते रहने के लिए सदस्यता लें।",
+    "description": "Body of the CTA card after the free export"
+  },
+  "ctaTrialEndedTitle": {
+    "message": "एक्सपोर्ट जारी रखने के लिए सदस्यता लें",
+    "description": "Title of the CTA card after the trial ends"
+  },
+  "ctaTrialEndedBody": {
+    "message": "आपका 7 दिन का ट्रायल समाप्त हो गया। WhatsApp ग्रुप संपर्क फिर से एक्सपोर्ट करने के लिए सदस्यता लें।",
+    "description": "Body of the CTA card after the trial ends"
+  },
+  "exportUnavailable": {
+    "message": "आपके वर्तमान प्लान पर एक्सपोर्ट उपलब्ध नहीं है।",
+    "description": "Error when export is blocked by the current plan"
+  },
+  "exporting": {
+    "message": "फ़ाइल एक्सपोर्ट हो रही है...",
+    "description": "Loading message while the file is generated"
+  },
+  "noGroupData": {
+    "message": "एक्सपोर्ट करने के लिए ग्रुप डेटा उपलब्ध नहीं है।",
+    "description": "Error when export is clicked without group data"
+  },
+  "exportSuccess": {
+    "message": "फ़ाइल बन गई। अपना डाउनलोड फ़ोल्डर देखें।",
+    "description": "Success message after the file is generated"
+  },
+  "downloadFailed": {
+    "message": "डाउनलोड शुरू नहीं हो सका।",
+    "description": "Error when the browser download cannot start"
+  },
+  "trialOpenFailed": {
+    "message": "ट्रायल रजिस्ट्रेशन पेज नहीं खुल सका।",
+    "description": "Error when the ExtensionPay trial page cannot open"
+  },
+  "paymentOpenFailed": {
+    "message": "भुगतान पेज नहीं खुल सका।",
+    "description": "Error when the ExtensionPay payment page cannot open"
+  },
+  "recordExportFailed": {
+    "message": "मुफ़्त एक्सपोर्ट पूरा नहीं हो सका।",
+    "description": "Error when the free export cannot be recorded"
+  },
+  "contactFallback": {
+    "message": "संपर्क $1",
+    "description": "Fallback contact name. $1 is the contact index."
+  },
+  "clearanceTitle": {
+    "message": "क्लीयरेंस सेल",
+    "description": "Clearance banner title"
+  },
+  "clearanceBadge": {
+    "message": "-50%",
+    "description": "Clearance discount badge"
+  },
+  "clearanceDesc": {
+    "message": "वार्षिक प्लान पर 50% छूट। चेकआउट पर यह कूपन इस्तेमाल करें:",
+    "description": "Clearance banner description"
+  },
+  "clearanceCoupon": {
+    "message": "कूपन",
+    "description": "Clearance coupon label"
+  },
+  "clearanceCopy": {
+    "message": "कॉपी",
+    "description": "Copy coupon button"
+  },
+  "clearanceCopied": {
+    "message": "कॉपी हो गया",
+    "description": "Copy coupon button after success"
+  },
+  "clearanceHint": {
+    "message": "इसे कॉपी करें और Stripe पर Add promotion code में पेस्ट करें।",
+    "description": "Clearance coupon instructions"
+  },
+  "clearanceSubscribe": {
+    "message": "अभी सदस्यता लें →",
+    "description": "Clearance banner subscribe button"
+  },
+  "clearanceNote": {
+    "message": "01/11/2026 तक मान्य",
+    "description": "Clearance banner expiry note"
+  },
+  "clearanceCopyFailed": {
+    "message": "कॉपी नहीं हो सका। कूपन $1 इस्तेमाल करें।",
+    "description": "Error when the coupon cannot be copied. $1 is the coupon code."
+  },
+  "clearanceOpenFailed": {
+    "message": "भुगतान पेज नहीं खुल सका।",
+    "description": "Error when checkout cannot open from the clearance banner"
+  },
+  "clearanceCopiedCheckout": {
+    "message": "कूपन $1 कॉपी हो गया। Stripe पर Add promotion code पर क्लिक करके पेस्ट करें।",
+    "description": "Hint after copying the coupon on the way to checkout. $1 is the coupon code."
+  }
+}
