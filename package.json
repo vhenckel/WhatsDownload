@@ -1,0 +1,17 @@
+{
+  "name": "whatsdownload",
+  "version": "4.3.0",
+  "private": true,
+  "description": "Chrome extension for exporting WhatsApp group contacts",
+  "scripts": {
+    "postinstall": "node scripts/copy-wajs.js --if-present",
+    "copy:wajs": "node scripts/copy-wajs.js",
+    "update:wajs": "npm update @wppconnect/wa-js && node scripts/copy-wajs.js",
+    "build": "node scripts/copy-wajs.js && node scripts/package-extension.js",
+    "package": "npm run build",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@wppconnect/wa-js": "4.8.6"
+  }
+}
