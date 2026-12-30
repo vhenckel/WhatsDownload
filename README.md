@@ -11,6 +11,22 @@
 
 ---
 
+## Desenvolvimento
+
+A integração com o WhatsApp Web usa [`@wppconnect/wa-js`](https://github.com/wppconnect-team/wa-js). O bundle gerado fica em `wa.js` (commitado, para carregar a extensão unpacked sem npm).
+
+```sh
+npm install
+npm run update:wajs
+npm run package
+```
+
+- `npm install` instala a dependência e copia o bundle para `wa.js`.
+- `npm run update:wajs` atualiza `@wppconnect/wa-js` e regenera `wa.js`.
+- `npm run package` copia o wa-js e gera o ZIP da loja em `dist-zip/wadownload.zip`.
+
+---
+
 ## 🦸 Autor
 
 <a href="https://vitor.henckel.com.br" target="_blank">
